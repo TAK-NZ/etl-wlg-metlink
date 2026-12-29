@@ -9,6 +9,10 @@
 - :tada: when adding new features
 
 ## Version History
+
+### v1.2.3
+- :bug: Leave `speed` and `course` out when they are unknown. They were sent as `NaN`, which CloudTAK reads as 0. Newer versions of `@tak-ps/node-cot` in CloudTAK write a 0 to the CoT, so those vehicles would have shown as stopped and heading north
+- :bug: Keep a reported speed of 0, so a stopped vehicle has a speed. A bearing of 0 is still treated as unknown
 ### v1.2.2
 - :bug: Submit features with the `default` Output schema, so CloudTAK styles them with the layer's Field Mappings instead of the legacy Styles. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`. Includes the empty submission sent when the Metlink request fails
 - :rocket: **Action required:** a layer that styled this ETL with the legacy Styles needs equivalent Mappings (schema `default`, destination `CoreFeature`) before it upgrades, including a default Mapping with a null query. Features without a matching Mapping are still delivered as CoT, but unstyled

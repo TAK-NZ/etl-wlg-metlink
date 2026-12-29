@@ -2,7 +2,7 @@
     "name": "etl-wlg-metlink",
     "type": "module",
     "private": true,
-    "version": "1.2.2",
+    "version": "1.2.3",
     "description": "ETL for Wellington public transport vehicle positions from Metlink API",
     "main": "index.js",
     "scripts": {
