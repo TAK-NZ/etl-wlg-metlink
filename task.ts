@@ -13,8 +13,6 @@ import ETL, { Event, SchemaType, handler as internal, local, InvocationType, Dat
 /**
  * Constants used throughout the ETL task
  */
-// Special value indicating unknown course in CoT format
-const UNKNOWN_COURSE = Number.NaN; // Using NaN per CoT specification for unknown values
 
 /**
  * Icon paths for different vehicle types
@@ -120,6 +118,19 @@ const MetlinkResponse = Type.Object({
 // A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
 // does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
 export const OUTPUT_SCHEMA_ID = 'default';
+
+/**
+ * `speed` (m/s) and `course` (degrees) of a vehicle.
+ * An unknown value is left out. CloudTAK reads `null` (which is how `NaN` is sent) as 0,
+ * and a 0 is drawn as due north or stopped.
+ * `bearing` is a required field of the feed, so a 0 is taken as unknown rather than due north.
+ */
+export function trackProperties(speed?: number, bearing?: number): { speed?: number; course?: number } {
+    return {
+        ...(Number.isFinite(speed) ? { speed } : {}),
+        ...(Number.isFinite(bearing) && bearing !== 0 ? { course: bearing } : {})
+    };
+}
 
 export default class Task extends ETL {
     static name = 'etl-wlg-metlink'
@@ -297,8 +308,7 @@ export default class Task extends ETL {
                 callsign: `Route ${correctRouteId} - ${vehicleType} ${vehicle.vehicle.id}`,
                 time: new Date(vehicle.timestamp * 1000),
                 start: new Date(vehicle.timestamp * 1000),
-                speed: position.speed || Number.NaN,
-                course: position.bearing || UNKNOWN_COURSE,
+                ...trackProperties(position.speed, position.bearing),
                 'marker-color': markerColor,
                 stale: 180000, // Set staleness timeout to 180 seconds (180000 milliseconds)
                 metadata: {
