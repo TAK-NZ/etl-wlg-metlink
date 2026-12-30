@@ -10,6 +10,9 @@
 
 ## Version History
 
+### v1.2.4
+- :arrow_up: Confirm `@tak-ps/node-cot` 14.69.0, the latest release, in `package-lock.json`. It comes in through `@tak-ps/etl` 11.6.0, which is also the latest release, so no dependency range changed. All other dependencies are current, and `typescript` stays on 6.0.3 as `typescript-eslint` requires below 6.1.0. `npm audit` reports 0 vulnerabilities
+- :arrow_up: Use Node.js 26 in the Lambda base image (`public.ecr.aws/lambda/nodejs:26`) and in the `setup-node` steps of the lint and deploy workflows, as `etl-aprs` does. `engines` stays at `>= 24`
 ### v1.2.3
 - :bug: Leave `speed` and `course` out when they are unknown. They were sent as `NaN`, which CloudTAK reads as 0. Newer versions of `@tak-ps/node-cot` in CloudTAK write a 0 to the CoT, so those vehicles would have shown as stopped and heading north
 - :bug: Keep a reported speed of 0, so a stopped vehicle has a speed. A bearing of 0 is still treated as unknown
